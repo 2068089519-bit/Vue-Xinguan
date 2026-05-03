@@ -226,7 +226,7 @@ export default {
         id: 1,
         username: "系统测试人员",
         nickname: "测试用户",
-        avatar: "",
+        avatar: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20user%20avatar%20portrait%20minimalist%20blue%20background&image_size=square_hd",
         email: "test@example.com",
         phone: "13800138000",
         roles: [{ id: 1, name: "超级管理员" }],
@@ -244,12 +244,6 @@ export default {
             { id: 10, menuName: "入库记录", url: "/inStocks", icon: "el-icon-download", children: [] },
             { id: 11, menuName: "库存管理", url: "/stocks", icon: "el-icon-s-operation", children: [] },
             { id: 12, menuName: "消费者管理", url: "/consumers", icon: "el-icon-user-solid", children: [] }
-          ]},
-          { id: 13, menuName: "系统监控", url: "", icon: "el-icon-monitor", children: [
-            { id: 14, menuName: "登录日志", url: "/loginLog", icon: "el-icon-s-order", children: [] },
-            { id: 15, menuName: "操作日志", url: "/logs", icon: "el-icon-document", children: [] },
-            { id: 16, menuName: "接口文档", url: "/swagger", icon: "el-icon-reading", children: [] },
-            { id: 17, menuName: "数据监控", url: "/druid", icon: "el-icon-data-analysis", children: [] }
           ]},
           { id: 18, menuName: "疫情地图", url: "/map", icon: "el-icon-map-location", children: [] },
           { id: 19, menuName: "消息中心", url: "/messages", icon: "el-icon-message", children: [] },

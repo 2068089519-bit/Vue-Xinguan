@@ -2,7 +2,7 @@
   <el-container class="home-container">
     <!--头部-->
     <el-header>
-      <div>
+      <div class="header-left">
         <span style="margin-left:20px;">
           <img
             src="../assets/ilogo.png"
@@ -15,17 +15,26 @@
         </span>
       </div>
 
-      <el-dropdown>
-        <div class="block">
-          <el-avatar :size="50" :src="this.userInfo.avatar" style="cursor: pointer;"></el-avatar>
-        </div>
+      <div class="header-center">
+        <router-link to="/druid" class="nav-btn">
+          <i class="el-icon-data-analysis"></i>
+          <span>数据监控</span>
+        </router-link>
+      </div>
 
-        <el-dropdown-menu slot="dropdown" trigger="click">
-          <el-dropdown-item>
-            <span type="danger" @click="logout">退出登入</span>
-          </el-dropdown-item>
-        </el-dropdown-menu>
-      </el-dropdown>
+      <div class="header-right">
+        <el-dropdown>
+          <div class="block">
+            <el-avatar :size="50" :src="this.userInfo.avatar" style="cursor: pointer;"></el-avatar>
+          </div>
+
+          <el-dropdown-menu slot="dropdown" trigger="click">
+            <el-dropdown-item>
+              <span type="danger" @click="logout">退出登入</span>
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+      </div>
     </el-header>
     <!--主体-->
     <el-container style="height: 500px;">
@@ -174,7 +183,6 @@ export default {
           { id: 11, menuName: "库存管理", url: "/stocks", icon: "el-icon-s-operation", children: [] },
           { id: 12, menuName: "消费者管理", url: "/consumers", icon: "el-icon-user-solid", children: [] }
         ]},
-        { id: 17, menuName: "数据监控", url: "/druid", icon: "el-icon-data-analysis", children: [] },
         { id: 18, menuName: "疫情地图", url: "/map", icon: "el-icon-map-location", children: [] },
         { id: 19, menuName: "消息中心", url: "/messages", icon: "el-icon-message", children: [] }
       ];
@@ -208,7 +216,7 @@ export default {
         id: 1,
         username: "系统测试人员",
         nickname: "测试用户",
-        avatar: "",
+        avatar: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20user%20avatar%20portrait%20minimalist%20blue%20background&image_size=square_hd",
         email: "test@example.com",
         phone: "13800138000",
         roles: [{ id: 1, name: "超级管理员" }],
@@ -250,10 +258,49 @@ export default {
   color: #fff;
   font-size: 19px;
   padding-left: 0px;
+  padding-right: 20px;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.3);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   position: relative;
   z-index: 100;
+}
+
+.header-left,
+.header-center,
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.header-center {
+  flex: 1;
+  justify-content: center;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: 15px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nav-btn:hover {
+  color: #00d4ff;
+  background: rgba(0, 212, 255, 0.1);
+  border-color: rgba(0, 212, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
+}
+
+.nav-btn i {
+  font-size: 18px;
 }
 
 .el-header::before {
