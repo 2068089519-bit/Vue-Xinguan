@@ -212,7 +212,7 @@ export default {
         id: 1,
         username: '系统测试人员',
         nickname: '测试用户',
-        avatar: '',
+        avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20user%20avatar%20portrait%20minimalist%20blue%20background&image_size=square_hd',
         email: 'test@example.com',
         phone: '13800138000',
         department: '技术部',
