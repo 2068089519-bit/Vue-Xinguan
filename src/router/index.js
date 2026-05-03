@@ -4,6 +4,7 @@ import Login from '../components/Login.vue'
 import Home from '../components/Home.vue'
 import Welcome from '../components/Welcome.vue'
 import Users from '../components/user/Users.vue'
+import UserProfile from '../components/user/UserProfile.vue'
 import Roles from '../components/role/Roles.vue'
 import Menus from '../components/menu/Menus.vue'
 import Departments from '../components/department/Departments.vue'
@@ -45,6 +46,10 @@ const routes = [
     }, {
       path: '/users',
       component: Users,
+    },
+    {
+      path: '/userProfile',
+      component: UserProfile,
     }
     , {
       path: '/roles',
