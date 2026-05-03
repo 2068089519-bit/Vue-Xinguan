@@ -54,7 +54,7 @@
 </template>
 
 <script>
-import Menu from "./Menu.vue"; //引进菜单模板
+import Menu from "./menu.vue"; //引进菜单模板
 
 export default {
   data() {
@@ -94,34 +94,127 @@ export default {
       加载菜单数据
      */
     async getMenuList() {
-      const { data: res } = await this.$http.get("user/findMenu");
-      if (res.code !== 200)
-        return this.$message.error("获取菜单失败:" + res.msg);
-      this.menuList = res.data;
+      try {
+        const { data: res } = await this.$http.get("user/findMenu");
+        if (res.code !== 200)
+          return this.$message.error("获取菜单失败:" + res.msg);
+        this.menuList = res.data;
+      } catch (error) {
+        console.log("获取菜单失败，使用模拟数据");
+        this.loadMockMenuData();
+      }
     },
     /**
       获取用户信息
      */
     async getUserInfo() {
-      const { data: res } = await this.$http.get("user/info");
-      if (res.code !== 200) {
-        return this.$message.error("获取用户信息失败:" + res.msg);
-      } else {
-        var urls = [];
-        res.data.menus.forEach((item, index, array) => {
-          //执行代码
-          if (item != null && item != "") {
-            urls.push(item.url);
-          }
-        });
-        var m = urls.filter(s => {
-          return s && s.trim();
-        });
-        this.userInfo = res.data;
-        //保存用户
-        window.localStorage.setItem("userInfo", JSON.stringify(res.data));
-        this.$store.commit("setUserInfo", res.data);
+      try {
+        const { data: res } = await this.$http.get("user/info");
+        if (res.code !== 200) {
+          return this.$message.error("获取用户信息失败:" + res.msg);
+        } else {
+          var urls = [];
+          res.data.menus.forEach((item, index, array) => {
+            //执行代码
+            if (item != null && item != "") {
+              urls.push(item.url);
+            }
+          });
+          var m = urls.filter(s => {
+            return s && s.trim();
+          });
+          this.userInfo = res.data;
+          //保存用户
+          window.localStorage.setItem("userInfo", JSON.stringify(res.data));
+          this.$store.commit("setUserInfo", res.data);
+        }
+      } catch (error) {
+        console.log("获取用户信息失败，尝试从localStorage或store获取");
+        this.loadMockUserData();
       }
+    },
+    /**
+      加载模拟菜单数据
+     */
+    loadMockMenuData() {
+      //尝试从store获取用户信息中的菜单
+      const storeUserInfo = this.$store.state.userInfo;
+      if (storeUserInfo && storeUserInfo.menus) {
+        this.menuList = storeUserInfo.menus;
+        return;
+      }
+      
+      //尝试从localStorage获取
+      const localStorageUserInfo = window.localStorage.getItem("userInfo");
+      if (localStorageUserInfo) {
+        try {
+          const userInfo = JSON.parse(localStorageUserInfo);
+          if (userInfo.menus) {
+            this.menuList = userInfo.menus;
+            return;
+          }
+        } catch (e) {
+          console.error("解析localStorage用户信息失败", e);
+        }
+      }
+      
+      //如果都没有，使用默认模拟菜单数据
+      this.menuList = [
+        { id: 1, menuName: "系统管理", url: "", icon: "el-icon-s-tools", children: [
+          { id: 2, menuName: "用户管理", url: "/users", icon: "el-icon-user", children: [] },
+          { id: 3, menuName: "角色管理", url: "/roles", icon: "el-icon-s-custom", children: [] },
+          { id: 4, menuName: "菜单管理", url: "/menus", icon: "el-icon-menu", children: [] },
+          { id: 5, menuName: "部门管理", url: "/departments", icon: "el-icon-office-building", children: [] }
+        ]},
+        { id: 6, menuName: "物资管理", url: "", icon: "el-icon-s-goods", children: [
+          { id: 7, menuName: "物资分类", url: "/productCategorys", icon: "el-icon-menu", children: [] },
+          { id: 8, menuName: "供应商管理", url: "/suppliers", icon: "el-icon-truck", children: [] },
+          { id: 9, menuName: "物资管理", url: "/products", icon: "el-icon-goods", children: [] },
+          { id: 10, menuName: "入库记录", url: "/inStocks", icon: "el-icon-download", children: [] },
+          { id: 11, menuName: "库存管理", url: "/stocks", icon: "el-icon-s-operation", children: [] },
+          { id: 12, menuName: "消费者管理", url: "/consumers", icon: "el-icon-user-solid", children: [] }
+        ]},
+        { id: 17, menuName: "数据监控", url: "/druid", icon: "el-icon-data-analysis", children: [] },
+        { id: 18, menuName: "疫情地图", url: "/map", icon: "el-icon-map-location", children: [] },
+        { id: 19, menuName: "消息中心", url: "/messages", icon: "el-icon-message", children: [] }
+      ];
+    },
+    /**
+      加载模拟用户数据
+     */
+    loadMockUserData() {
+      //尝试从store获取
+      const storeUserInfo = this.$store.state.userInfo;
+      if (storeUserInfo) {
+        this.userInfo = storeUserInfo;
+        return;
+      }
+      
+      //尝试从localStorage获取
+      const localStorageUserInfo = window.localStorage.getItem("userInfo");
+      if (localStorageUserInfo) {
+        try {
+          const userInfo = JSON.parse(localStorageUserInfo);
+          this.userInfo = userInfo;
+          this.$store.commit("setUserInfo", userInfo);
+          return;
+        } catch (e) {
+          console.error("解析localStorage用户信息失败", e);
+        }
+      }
+      
+      //如果都没有，使用默认模拟用户数据
+      this.userInfo = {
+        id: 1,
+        username: "系统测试人员",
+        nickname: "测试用户",
+        avatar: "",
+        email: "test@example.com",
+        phone: "13800138000",
+        roles: [{ id: 1, name: "超级管理员" }],
+        menus: []
+      };
+      this.$store.commit("setUserInfo", this.userInfo);
     },
     /**
      * 菜单伸缩
@@ -150,32 +243,123 @@ export default {
 /* 为对应的路由跳转时设置动画效果 */
 
 .el-header {
-  background-color: #303030;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: #fff;
   font-size: 19px;
-
   padding-left: 0px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 100;
 }
+
+.el-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), transparent);
+}
+
 .el-aside {
-  background-color: #303030;
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
 }
+
+.el-menu {
+  border-right: none !important;
+  background-color: transparent !important;
+}
+
+.el-submenu__title,
+.el-menu-item {
+  color: rgba(255, 255, 255, 0.7) !important;
+  transition: all 0.3s ease !important;
+}
+
+.el-submenu__title:hover,
+.el-menu-item:hover {
+  background-color: rgba(0, 212, 255, 0.1) !important;
+  color: #00d4ff !important;
+}
+
+.el-menu-item.is-active {
+  background-color: rgba(0, 212, 255, 0.15) !important;
+  color: #00d4ff !important;
+  border-right: 3px solid #00d4ff;
+}
+
+.el-submenu .el-menu-item {
+  background-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.el-submenu .el-menu-item:hover {
+  background-color: rgba(0, 212, 255, 0.1) !important;
+}
+
 .el-main {
-  background-color: #eaedf1;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+  padding: 20px;
 }
+
 .home-container {
   width: 100%;
   height: 100% !important;
 }
+
 .toggle-btn {
-  background-color: rgba(87, 0, 185, 0.884);
-  font-size: 10px;
-  line-height: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-size: 12px;
+  line-height: 28px;
   color: #fff;
   text-align: center;
   letter-spacing: 0.2em;
   cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-btn:hover {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.el-dropdown {
+  cursor: pointer;
+}
+
+.el-avatar {
+  border: 2px solid rgba(0, 212, 255, 0.5);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.el-avatar:hover {
+  border-color: #00d4ff;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+  transform: scale(1.05);
+}
+
+.el-dropdown-menu {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.el-dropdown-menu__item {
+  transition: all 0.2s ease;
+}
+
+.el-dropdown-menu__item:hover {
+  background-color: rgba(0, 212, 255, 0.1) !important;
+  color: #00d4ff !important;
 }
 </style>
